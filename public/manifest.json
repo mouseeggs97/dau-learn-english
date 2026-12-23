@@ -1,0 +1,18 @@
+{
+  "name": "Little Words — Montessori English",
+  "short_name": "Little Words",
+  "description": "Calm real-photo English discovery app for 3-5 year olds and parents.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
