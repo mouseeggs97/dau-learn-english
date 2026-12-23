@@ -106,6 +106,8 @@ export default function App() {
 
       {screen === 'card' && activeTopic && (
         <MomentCardView
+          allTopics={TOPICS}
+          topicId={activeTopic.id}
           cards={activeTopic.cards}
           cardIndex={cardIndex}
           momentIndex={momentIndex}
@@ -120,6 +122,11 @@ export default function App() {
             setMomentIndex(0);
           }}
           onChangeMoment={(idx) => setMomentIndex(idx)}
+          onSelectRelated={(nextTopicId, nextCardIndex, nextMomentIndex) => {
+            setTopicId(nextTopicId);
+            setCardIndex(nextCardIndex);
+            setMomentIndex(nextMomentIndex);
+          }}
           onOpenParent={() => setParentOpen(true)}
         />
       )}

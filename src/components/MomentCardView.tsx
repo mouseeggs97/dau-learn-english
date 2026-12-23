@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Turtle } from 'lucide-react';
-import type { LearningCard, MomentItem, PronunciationMode } from '../types';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles, Turtle } from 'lucide-react';
+import type { LearningCard, MomentItem, PronunciationMode, Topic } from '../types';
 import { playSoftWoodTap, speakPhrase } from '../services/audio';
+import { getRelatedLessons, type RelatedLesson } from '../services/recommendations';
 import { HoldToOpenButton } from './HoldToOpenButton';
+import { RelatedLessonsDrawer } from './RelatedLessonsDrawer';
 
 interface MomentCardViewProps {
+  allTopics: Topic[];
+  topicId: string;
   cards: LearningCard[];
   cardIndex: number;
   momentIndex: number;
@@ -16,10 +20,13 @@ interface MomentCardViewProps {
   onBack: () => void;
   onChangeCard: (newIndex: number) => void;
   onChangeMoment: (newIndex: number) => void;
+  onSelectRelated: (topicId: string, cardIndex: number, momentIndex: number) => void;
   onOpenParent: () => void;
 }
 
 export function MomentCardView({
+  allTopics,
+  topicId,
   cards,
   cardIndex,
   momentIndex,
@@ -31,6 +38,7 @@ export function MomentCardView({
   onBack,
   onChangeCard,
   onChangeMoment,
+  onSelectRelated,
   onOpenParent,
 }: MomentCardViewProps) {
   const card = cards[cardIndex];
@@ -39,6 +47,17 @@ export function MomentCardView({
   // Tap rhythm: 1 = short anchor chunk, 2 = full natural sentence matching the photo
   const [tapStep, setTapStep] = useState<1 | 2>(1);
   const [isPulsing, setIsPulsing] = useState(false);
+  const [relatedOpen, setRelatedOpen] = useState(false);
+
+  const relatedLessons = useMemo(
+    () => getRelatedLessons(allTopics, topicId, card.id, moment.id, 4),
+    [allTopics, topicId, card.id, moment.id],
+  );
+
+  const handleSelectRelatedLesson = (lesson: RelatedLesson) => {
+    setRelatedOpen(false);
+    onSelectRelated(lesson.topicId, lesson.cardIndex, lesson.momentIndex);
+  };
 
   // Reset tap rhythm & speak tap 1 gently whenever photo/card changes
   useEffect(() => {
@@ -95,6 +114,21 @@ export function MomentCardView({
         </div>
 
         <div className="top-bar-group">
+          {relatedLessons.length > 0 && (
+            <button
+              type="button"
+              className="pronounce-toggle-pill related-trigger-pill"
+              onClick={() => {
+                playSoftWoodTap();
+                setRelatedOpen(true);
+              }}
+              aria-label={`Mở ${relatedLessons.length} bài học liên quan`}
+              title="Xem các bài học liên quan"
+            >
+              <Sparkles size={16} strokeWidth={2.2} />
+              <span>Liên quan</span>
+            </button>
+          )}
           {showLabels && (
             <button
               type="button"
@@ -169,41 +203,51 @@ export function MomentCardView({
           </button>
         </div>
 
-        {showLabels && (
-          <div className="optional-caption">
-            <span>{activeCaption.replace(/\.$/, '')}</span>
-            {tapStep === 1 && pronunciationHint && (
-              <button
-                type="button"
-                className="caption-ipa caption-ipa--btn"
-                onClick={() => {
-                  playSoftWoodTap();
-                  onCyclePronunciation();
-                }}
-                title="Chạm để đổi: Dễ đọc / IPA / Ẩn"
-              >
-                {pronunciationHint}
-              </button>
-            )}
-          </div>
-        )}
+        <div className="moment-controls-panel">
+          {showLabels && (
+            <div className="optional-caption">
+              <span>{activeCaption.replace(/\.$/, '')}</span>
+              {tapStep === 1 && pronunciationHint && (
+                <button
+                  type="button"
+                  className="caption-ipa caption-ipa--btn"
+                  onClick={() => {
+                    playSoftWoodTap();
+                    onCyclePronunciation();
+                  }}
+                  title="Chạm để đổi: Dễ đọc / IPA / Ẩn"
+                >
+                  {pronunciationHint}
+                </button>
+              )}
+            </div>
+          )}
 
-        <div className="thumb-strip" role="list" aria-label="Moments">
-          {card.moments.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              role="listitem"
-              className={`thumb-btn ${idx === momentIndex ? 'thumb-btn--active' : ''}`}
-              onClick={() => handleThumbTap(idx)}
-              aria-label={item.alt}
-              aria-current={idx === momentIndex ? 'true' : undefined}
-            >
-              <img src={item.image} alt={item.alt} draggable={false} />
-            </button>
-          ))}
+          <div className="thumb-strip" role="list" aria-label="Moments">
+            {card.moments.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                role="listitem"
+                className={`thumb-btn ${idx === momentIndex ? 'thumb-btn--active' : ''}`}
+                onClick={() => handleThumbTap(idx)}
+                aria-label={item.alt}
+                aria-current={idx === momentIndex ? 'true' : undefined}
+              >
+                <img src={item.image} alt={item.alt} draggable={false} />
+              </button>
+            ))}
+          </div>
         </div>
       </main>
+
+      <RelatedLessonsDrawer
+        open={relatedOpen}
+        currentLabel={card.label}
+        lessons={relatedLessons}
+        onClose={() => setRelatedOpen(false)}
+        onSelectLesson={handleSelectRelatedLesson}
+      />
     </>
   );
 }
