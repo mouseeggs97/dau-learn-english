@@ -393,7 +393,7 @@ button:focus-visible {
   height: 100%;
   max-height: 500px;
   aspect-ratio: 4 / 3;
-  max-width: calc(100% - 176px);
+  max-width: 100%;
   background: var(--surface);
   border: 3px solid var(--wood-border);
   border-radius: 28px;
@@ -480,6 +480,76 @@ button:focus-visible {
   letter-spacing: 0.01em;
 }
 
+.phrase-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.phrase-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid var(--wood-border);
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 140ms ease-out;
+}
+
+.phrase-line:active {
+  transform: scale(0.985);
+}
+
+.phrase-line--active {
+  background: var(--sage-soft);
+  border-color: rgba(111, 154, 114, 0.65);
+}
+
+.phrase-play-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--wood-border);
+  color: var(--sage);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 140ms ease-out, background-color 180ms ease, border-color 180ms ease;
+}
+
+.phrase-line--active .phrase-play-btn {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #ffffff;
+}
+
+.phrase-text {
+  line-height: 1.25;
+  color: var(--text-charcoal);
+}
+
+.phrase-line--primary .phrase-text {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.phrase-line--sentence .phrase-text {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.phrase-line--sentence.phrase-line--active .phrase-text {
+  color: #3f6342;
+}
+
 .caption-ipa {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 16px;
@@ -500,22 +570,24 @@ button:focus-visible {
 /* Horizontal thumbnail strip */
 .thumb-strip {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   flex-shrink: 0;
-  padding-bottom: 4px;
+  padding-bottom: 2px;
 }
 
 .thumb-btn {
   width: 132px;
-  aspect-ratio: 4 / 3;
   padding: 5px;
   border-radius: 18px;
   background: var(--surface);
   border: 3px solid var(--wood-border);
   box-shadow: 0 3px 10px rgba(58, 53, 47, 0.05);
-  opacity: 0.68;
+  opacity: 0.78;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   transition: opacity 220ms ease, border-color 220ms ease, transform 160ms ease-out, box-shadow 220ms ease;
 }
 
@@ -530,12 +602,131 @@ button:focus-visible {
   transform: translateY(-2px);
 }
 
-.thumb-btn img {
+.thumb-img-box {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-sand);
+}
+
+.thumb-img-box img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 12px;
   display: block;
+}
+
+.thumb-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thumb-btn--active .thumb-label {
+  color: #466c49;
+}
+
+/* Separate card switcher bar with preview avatars (Cat <-> Dog) */
+.card-switcher-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1.5px dashed rgba(207, 193, 171, 0.65);
+  width: 100%;
+  max-width: 560px;
+}
+
+.card-switch-btn {
+  height: 46px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--wood-border);
+  box-shadow: 0 2px 8px rgba(58, 53, 47, 0.05);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-charcoal);
+  transition: transform 140ms ease-out, border-color 180ms ease;
+}
+
+.card-switch-btn:active {
+  transform: scale(0.96);
+}
+
+.card-switch-btn:hover {
+  border-color: var(--sage);
+}
+
+.card-switch-btn img {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  object-fit: cover;
+  display: block;
+}
+
+.card-switch-label {
+  white-space: nowrap;
+}
+
+.secondary-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.more-lessons-btn {
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid var(--wood-border);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: transform 140ms ease-out, border-color 180ms ease, color 180ms ease;
+}
+
+.more-lessons-btn:active {
+  transform: scale(0.96);
+}
+
+.more-lessons-btn:hover {
+  border-color: var(--sage);
+  color: #466c49;
+}
+
+.related-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.related-section-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sage);
 }
 
 /* ShowMeQuiz */
@@ -950,7 +1141,34 @@ button:focus-visible {
   }
 
   .moment-hero-card {
-    max-height: min(62dvh, 540px);
+    max-height: min(60dvh, 520px);
+  }
+
+  .thumb-btn {
+    width: 156px;
+  }
+
+  .thumb-label {
+    font-size: 14px;
+  }
+
+  .card-switch-btn {
+    height: 38px;
+    padding: 3px 10px 3px 5px;
+    font-size: 12.5px;
+    border-width: 1.5px;
+  }
+
+  .card-switch-btn img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .more-lessons-btn {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+    border-width: 1.5px;
   }
 
   .quiz-choice-img {
@@ -1071,7 +1289,7 @@ button:focus-visible {
     gap: 8px;
   }
 
-  /* MomentCardView: hero photo full-height left, caption + thumbnails right */
+  /* MomentCardView: hero photo full-height left, labeled thumbnails + switcher right */
   .moment-stage {
     flex-direction: row;
     align-items: center;
@@ -1083,19 +1301,14 @@ button:focus-visible {
   .moment-main-row {
     flex: 1;
     height: 100%;
-    gap: 10px;
+    gap: 0;
     min-width: 0;
-  }
-
-  .nav-arrow-btn {
-    width: 48px;
-    height: 48px;
   }
 
   .moment-hero-card {
     height: 100%;
-    max-height: calc(100dvh - 76px);
-    max-width: calc(100% - 116px);
+    max-height: calc(100dvh - 72px);
+    max-width: 100%;
     padding: 8px;
     border-radius: 22px;
   }
@@ -1117,20 +1330,46 @@ button:focus-visible {
   }
 
   .moment-controls-panel {
-    width: clamp(132px, 22vw, 200px);
+    width: clamp(290px, 44vw, 390px);
     height: 100%;
     justify-content: center;
-    gap: 10px;
-    padding-right: 2px;
+    gap: 12px;
+    padding: 2px 4px;
   }
 
   .optional-caption {
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 17px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    font-size: 20px;
+    font-weight: 700;
     line-height: 1.2;
     min-height: 0;
+  }
+
+  .phrase-lines {
+    gap: 6px;
+  }
+
+  .phrase-line {
+    padding: 4px 10px 4px 6px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+
+  .phrase-play-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .phrase-line--primary .phrase-text {
+    font-size: 18px;
+  }
+
+  .phrase-line--sentence .phrase-text {
+    font-size: 15px;
   }
 
   .caption-ipa {
@@ -1138,26 +1377,65 @@ button:focus-visible {
   }
 
   .thumb-strip {
-    flex-direction: column;
-    gap: 8px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 10px;
     padding-bottom: 0;
     width: 100%;
-    overflow-y: auto;
-    max-height: calc(100dvh - 124px);
-    padding: 2px 0;
   }
 
   .thumb-btn {
-    width: 96px;
-    aspect-ratio: 4 / 3;
-    padding: 4px;
-    border-radius: 14px;
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    max-width: 126px;
+    padding: 5px;
+    border-radius: 16px;
     border-width: 2.5px;
-    flex-shrink: 0;
+    gap: 4px;
   }
 
-  .thumb-btn img {
-    border-radius: 9px;
+  .thumb-img-box {
+    border-radius: 11px;
+  }
+
+  .thumb-label {
+    font-size: 13px;
+  }
+
+  .card-switcher-bar {
+    padding-top: 6px;
+    gap: 5px;
+    justify-content: center;
+  }
+
+  .card-switch-btn {
+    height: 32px;
+    padding: 2px 8px 2px 4px;
+    font-size: 11.5px;
+    gap: 4px;
+    border-width: 1.5px;
+    box-shadow: none;
+    opacity: 0.92;
+  }
+
+  .card-switch-btn img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .secondary-actions-row {
+    gap: 5px;
+  }
+
+  .more-lessons-btn {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11px;
+    gap: 4px;
+    border-width: 1.5px;
+    opacity: 0.85;
   }
 
   /* ShowMeQuiz: fit 2 or 3 large cards cleanly in short landscape */

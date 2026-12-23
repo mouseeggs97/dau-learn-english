@@ -7,6 +7,8 @@ export interface RelatedLesson {
   momentIndex: number;
   card: LearningCard;
   moment: MomentItem;
+  group: 'shared' | 'topic';
+  sharedWord?: string;
   reasonVi: string;
   score: number;
 }
@@ -92,12 +94,17 @@ function getSharedTokens(a: string[], b: string[]): string[] {
   return a.filter((token) => setB.has(token));
 }
 
+function capitalize(word: string): string {
+  if (!word) return word;
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
 export function getRelatedLessons(
   topics: Topic[],
   currentTopicId: string,
   currentCardId: string,
   currentMomentId?: string,
-  limit = 4,
+  limit = 6,
 ): RelatedLesson[] {
   const currentTopic = topics.find((t) => t.id === currentTopicId);
   const currentCard = currentTopic?.cards.find((c) => c.id === currentCardId);
@@ -121,9 +128,10 @@ export function getRelatedLessons(
 
       const sameTopic = topic.id === currentTopicId;
 
-      // Pick the single best matching moment inside this candidate card
       let bestMomentIndex = 0;
       let bestScore = sameTopic ? 3 : 0;
+      let bestGroup: 'shared' | 'topic' = 'topic';
+      let bestSharedWord: string | undefined;
       let bestReason = sameTopic ? `Cùng chủ đề ${topic.title}` : '';
 
       card.moments.forEach((moment, momentIndex) => {
@@ -132,14 +140,20 @@ export function getRelatedLessons(
         const sharedWithCard = getSharedTokens(cardKeywords, momentKeywords);
 
         let score = sameTopic ? 3 : 0;
+        let group: 'shared' | 'topic' = 'topic';
+        let sharedWord: string | undefined;
         let reason = sameTopic ? `Cùng chủ đề ${topic.title}` : '';
 
         if (sharedWithActive.length > 0) {
           score += 10 + (sharedWithActive.length - 1) * 3;
+          group = 'shared';
+          sharedWord = capitalize(sharedWithActive[0]);
           const display = sharedWithActive.slice(0, 2).join(' ');
           reason = `Cùng từ "${display}"`;
         } else if (sharedWithCard.length > 0) {
           score += 6 + (sharedWithCard.length - 1) * 2;
+          group = 'shared';
+          sharedWord = capitalize(sharedWithCard[0]);
           const display = sharedWithCard.slice(0, 2).join(' ');
           reason = `Cùng từ "${display}"`;
         }
@@ -147,6 +161,8 @@ export function getRelatedLessons(
         if (score > bestScore) {
           bestScore = score;
           bestMomentIndex = momentIndex;
+          bestGroup = group;
+          bestSharedWord = sharedWord;
           bestReason = reason;
         }
       });
@@ -159,6 +175,8 @@ export function getRelatedLessons(
           momentIndex: bestMomentIndex,
           card,
           moment: card.moments[bestMomentIndex],
+          group: bestGroup,
+          sharedWord: bestSharedWord,
           reasonVi: bestReason,
           score: bestScore,
         });
@@ -168,7 +186,6 @@ export function getRelatedLessons(
 
   candidates.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    // Prefer cross-topic links slightly on ties to encourage repetition across contexts
     const aCross = a.topicId !== currentTopicId ? 1 : 0;
     const bCross = b.topicId !== currentTopicId ? 1 : 0;
     return bCross - aCross;

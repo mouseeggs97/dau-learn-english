@@ -1,7 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TOPICS } from './data/topics';
 import type { AppSettings, Topic } from './types';
-import { loadSettings, saveSettings } from './services/storage';
+import {
+  loadNavState,
+  loadSettings,
+  saveNavState,
+  saveSettings,
+  syncStateToUrl,
+} from './services/storage';
 import { playSoftWoodTap, speakPhrase, stopSpeaking } from './services/audio';
 import { HomeShelf } from './components/HomeShelf';
 import { TopicTray } from './components/TopicTray';
@@ -9,15 +15,22 @@ import { MomentCardView } from './components/MomentCardView';
 import { ShowMeQuiz } from './components/ShowMeQuiz';
 import { ParentGuideSheet } from './components/ParentGuideSheet';
 
-type Screen = 'shelf' | 'tray' | 'card' | 'quiz';
-
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('shelf');
-  const [topicId, setTopicId] = useState<string | null>(null);
-  const [cardIndex, setCardIndex] = useState(0);
-  const [momentIndex, setMomentIndex] = useState(0);
+  const [initialNav] = useState(() => loadNavState(TOPICS));
+  const [screen, setScreen] = useState(initialNav.screen);
+  const [topicId, setTopicId] = useState<string | null>(initialNav.topicId);
+  const [cardIndex, setCardIndex] = useState(initialNav.cardIndex);
+  const [momentIndex, setMomentIndex] = useState(initialNav.momentIndex);
   const [parentOpen, setParentOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+
+  // Persist navigation state + settings to localStorage and URL so refresh never loses state
+  useEffect(() => {
+    const nav = { screen, topicId, cardIndex, momentIndex };
+    saveNavState(nav);
+    saveSettings(settings);
+    syncStateToUrl(TOPICS, nav, settings);
+  }, [screen, topicId, cardIndex, momentIndex, settings]);
 
   const activeTopic: Topic | undefined = TOPICS.find((t) => t.id === topicId);
   const activeCard = activeTopic?.cards[cardIndex];
